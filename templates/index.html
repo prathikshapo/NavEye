@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NavEye — Assistive Navigation Dashboard</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+<div class="app">
+  <aside class="side">
+    <div class="brand">
+      <div class="brand-mark">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="3"/><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7-10-7-10-7z"/></svg>
+      </div>
+      <div>
+        <div class="brand-name">NavEye</div>
+        <div class="brand-sub">AI NAVIGATION ASSIST</div>
+      </div>
+    </div>
+    <a href="#section-dashboard" class="nav-item active">Dashboard</a>
+    <a href="#section-live" class="nav-item">Live Vision &amp; Audio</a>
+    <a href="#section-guidance" class="nav-item">Directional Guidance</a>
+    <a href="#section-alerts" class="nav-item">Obstacles &amp; History</a>
+    <a href="#section-settings" class="nav-item">System Controls</a>
+
+    <div class="side-foot">
+      <div class="side-foot-box">
+        <b>NavEye Operational</b>
+        Stand-Alone Assistive Mode
+      </div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <!-- DASHBOARD & TELEMETRY -->
+    <section id="section-dashboard" class="dashboard-section">
+      <div class="topbar">
+        <div>
+          <div class="tb-title">Real-Time Navigation &amp; Vision Dashboard</div>
+          <div class="tb-sub">HYBRID SENSOR FUSION · 3-ZONE TRACKING · STAIR HAZARDS</div>
+        </div>
+        <div class="tb-right">
+          <div class="tb-stat">UPTIME · <b id="uptime">00:00:00</b></div>
+          <div class="tb-stat">FPS · <b id="fps-stat">0.0</b></div>
+          <div class="pill" id="status-pill"><span class="dot pulse"></span>SYSTEM ACTIVE</div>
+        </div>
+      </div>
+
+      <div class="row5">
+        <div class="panel">
+          <div class="panel-head"><div class="panel-head-l">System &amp; Hardware Telemetry</div></div>
+          <div class="panel-body">
+            <div class="hw-status-row"><div>Camera Feed</div><div class="hw-status-val"><span class="dot"></span>Live Stream</div></div>
+            <div class="hw-status-row"><div>YOLOv4-Tiny</div><div class="hw-status-val"><span class="dot"></span>Full-Width (OpenCV DNN)</div></div>
+            <div class="hw-status-row"><div>HC-SR04 Sensor</div><div class="hw-status-val" id="sensor-status"><span class="dot"></span>Center Ground Truth</div></div>
+            <div class="hw-status-row"><div>Dual Voice Engine</div><div class="hw-status-val"><span class="dot"></span>Pi Local + Browser TTS</div></div>
+            <div class="hw-status-row"><div>Pi CPU Temperature</div><div class="hw-status-val" id="cpu-temp-val">--°C</div></div>
+            <div class="hw-status-row"><div>Pi RAM Usage</div><div class="hw-status-val" id="ram-usage-val">--%</div></div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head"><div class="panel-head-l">Center Obstacle Distance (Ultrasonic)</div></div>
+          <div class="panel-body og-wrap">
+            <svg width="180" height="106" viewBox="0 0 220 130">
+              <path d="M14 116 A96 96 0 0 1 206 116" fill="none" stroke="var(--bg4)" stroke-width="16" stroke-linecap="round"/>
+              <path id="gauge-bar" d="M14 116 A96 96 0 0 1 206 116" fill="none" stroke="var(--safe)" stroke-width="16" stroke-linecap="round" stroke-dasharray="301" stroke-dashoffset="150"/>
+              <circle cx="110" cy="116" r="6" fill="var(--text)"/>
+            </svg>
+            <div class="og-val" id="og-distance-val">--</div>
+            <div class="og-unit">CENTIMETERS</div>
+            <div class="og-status" id="og-distance-status">STATUS: INITIALIZING</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- LIVE CAMERA & VOICE QUEUE -->
+    <section id="section-live" class="dashboard-section">
+      <div class="section-heading">Live Camera Stream &amp; Spoken Announcements</div>
+      <div class="grid">
+        <div class="panel">
+          <div class="panel-head">
+            <div class="panel-head-l">Live Camera — Full 3-Zone Vision</div>
+            <div class="tag" id="active-ids-tag" style="background:var(--bg4);color:var(--dim)">0 ACTIVE IDs</div>
+          </div>
+          <div class="cam-wrap">
+            <img src="/video_feed" class="cam-video" alt="NavEye Camera Feed" />
+            <div class="cam-badge cam-live"><span class="dot pulse" style="color:#ff4d4d"></span>LIVE</div>
+            <div class="cam-badge cam-fps" id="cam-fps-badge">0.0 FPS</div>
+            <div class="zone-label" style="left:6%">LEFT</div>
+            <div class="zone-label" style="left:44%">CENTER</div>
+            <div class="zone-label" style="left:80%">RIGHT</div>
+          </div>
+          <div class="legend">
+            <span><i class="sw" style="background:var(--critical)"></i>Critical &lt;25cm</span>
+            <span><i class="sw" style="background:var(--warning)"></i>Warning 25–80cm</span>
+            <span><i class="sw" style="background:var(--safe)"></i>Safe &gt;80cm</span>
+            <span style="margin-left:auto">Dashed lines = 3-Zone Partition</span>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head"><div class="panel-head-l">Spoken Voice Announcements</div></div>
+          <div class="panel-body">
+            <div class="voice-current">
+              <div class="voice-label">NOW SPEAKING / LAST ANNOUNCEMENT</div>
+              <div class="voice-text" id="voice-summary-text">Starting NavEye...</div>
+              <div class="wave" id="wave"></div>
+              <div style="display:flex; gap:8px; margin-top:10px; flex-wrap:wrap;">
+                <button class="testvoice-btn" id="testVoiceBtn">Test Voice</button>
+                <button class="scbtn start" style="height:30px; font-size:11px;" onclick="triggerSceneAI()">Describe Scene</button>
+              </div>
+            </div>
+            <div class="qlabel">PRIORITY THREAT QUEUE</div>
+            <div id="voice-queue-rows">
+              <div class="qrow"><div class="qnum">1</div><div class="qtext">No active obstacles</div><div class="qrisk" style="color:var(--safe)">SAFE</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- DIRECTIONAL GUIDANCE HUD -->
+    <section id="section-guidance" class="dashboard-section">
+      <div class="section-heading">Directional Navigation &amp; Zone Clearance</div>
+      <div class="nav-hud-grid">
+        <div class="panel">
+          <div class="panel-head"><div class="panel-head-l">Steering Action Recommendation</div></div>
+          <div class="panel-body">
+            <div class="nav-action-card">
+              <div class="nav-action-icon" id="nav-action-icon">🡹</div>
+              <div class="nav-action-title" id="nav-action-title">PROCEED FORWARD</div>
+              <div class="nav-action-sub" id="nav-action-sub">Recommended Path: CENTER ZONE</div>
+
+              <div class="zone-status-cards">
+                <div class="zcard" id="zcard-left">
+                  <div class="zcard-name">LEFT ZONE</div>
+                  <div class="zcard-state" id="zstate-left" style="color:var(--safe)">CLEAR</div>
+                </div>
+                <div class="zcard" id="zcard-center">
+                  <div class="zcard-name">CENTER ZONE</div>
+                  <div class="zcard-state" id="zstate-center" style="color:var(--safe)">CLEAR</div>
+                </div>
+                <div class="zcard" id="zcard-right">
+                  <div class="zcard-name">RIGHT ZONE</div>
+                  <div class="zcard-state" id="zstate-right" style="color:var(--safe)">CLEAR</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head"><div class="panel-head-l">Scene Understanding &amp; Guidance</div></div>
+          <div class="panel-body og-wrap" style="padding:15px; text-align:center;">
+            <div style="font-size:36px; margin-bottom:6px;">🧠</div>
+            <div style="font-weight:800; font-size:16px; margin-bottom:4px;">Natural Scene Briefing</div>
+            <div style="font-size:11px; color:var(--dim); margin-bottom:14px;">
+              Synthesizes surrounding obstacle vectors, clearance zones, and ground hazards into clean spoken briefings.
+            </div>
+            <button class="scbtn start" style="width:100%; max-width:200px;" onclick="triggerSceneAI()">Describe Scene Now</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CONFIRMED OBJECTS & DETECTION HISTORY -->
+    <section id="section-alerts" class="dashboard-section">
+      <div class="section-heading">Confirmed Obstacles &amp; Threat History</div>
+      <div class="panel" style="margin-bottom:16px;">
+        <div class="panel-head"><div class="panel-head-l">Live Tracked Obstacles (Unique Distance per Object)</div></div>
+        <div class="panel-body" style="padding:6px 15px 12px;overflow-x:auto;">
+          <table class="ttable">
+            <thead>
+              <tr><th>ID</th><th>Object</th><th>Zone</th><th>Distance</th><th>Behavior</th><th>Risk Level</th><th>Confidence</th></tr>
+            </thead>
+            <tbody id="objects-table-body">
+              <tr><td colspan="7" style="text-align:center;color:var(--dim);">No active confirmed tracks</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <div class="panel-head-l">Threat Detection History</div>
+          <button class="testvoice-btn" style="margin:0;padding:3px 8px;" onclick="clearAllHistory()">Clear History</button>
+        </div>
+        <div class="panel-body" id="detection-history-container" style="max-height:280px;overflow-y:auto;">
+          <div class="dh-row"><div class="dh-time">--:--:--</div><div class="dh-label" style="color:var(--dim)">History initializing...</div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SYSTEM CONTROLS -->
+    <section id="section-settings" class="dashboard-section">
+      <div class="section-heading">System Controls</div>
+      <div class="panel">
+        <div class="panel-head"><div class="panel-head-l">Controller Settings</div></div>
+        <div class="panel-body">
+          <div class="sys-controls">
+            <button class="scbtn start" onclick="sendControl('start')">Start Detection</button>
+            <button class="scbtn stop" onclick="sendControl('stop')">Stop Detection</button>
+            <button class="scbtn pause" onclick="sendControl('pause')">Pause / Resume</button>
+            <button class="scbtn restart" onclick="sendControl('restart')">Restart System</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+</body>
+</html>

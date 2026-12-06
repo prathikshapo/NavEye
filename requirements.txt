@@ -1,0 +1,6 @@
+Flask>=2.3.0
+opencv-python-headless>=4.8.0
+numpy>=1.24.0
+vosk>=0.3.45
+sounddevice>=0.4.6
+lgpio>=0.2.2.0

@@ -1,0 +1,34 @@
+# Python & Virtual Environments
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+venv/
+env/
+ENV/
+.venv/
+
+# Node / Frontend caches (if added later)
+node_modules/
+dist/
+build/
+
+# Large Binary AI Models (Download via setup_models.sh)
+models/*.weights
+models/vosk-model/
+*.zip
+
+# Runtime Logs & Sensitive Files
+history_log.json
+*.log
+.env
+.env.*
+*.pem
+*.key
+
+# IDE & OS Files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

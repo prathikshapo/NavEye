@@ -1,0 +1,15 @@
+[Unit]
+Description=NavEye AI Assistive Navigation Service
+After=network.target sound.target
+
+[Service]
+Type=simple
+User=pi
+WorkingDirectory=/home/pi/naveye
+ExecStart=/usr/bin/python3 /home/pi/naveye/app.py
+Restart=always
+RestartSec=3
+Environment=PYTHONUNBUFFERED=1
+
+[Install]
+WantedBy=multi-user.target
